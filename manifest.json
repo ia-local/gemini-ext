@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini Quick Launcher (Mini-App)",
+  "version": "2.0",
+  "icons": {
+    "128": "icon_128.png"
+  },
+  "description": "Lanceur rapide pour les commandes IA.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://localhost:3000/",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "Gemini Mini-App",
+    "default_popup": "popup/popup.html"
+  },
+  "background": {
+    "service_worker": "workers/service-worker.js" 
+  },
+  
+  "commands": {
+    "open-gemini-quick-launcher": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+G",
+        "mac": "Shift+Alt+G" 
+      },
+      "description": "Ouvre/Ferme la Mini-App principale."
+    },
+    "launch-lyrics-tool": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+L",
+        "mac": "Shift+Alt+G" 
+      },
+      "description": "Lance le mode Auteur-Compositeur (/lyrics)."
+    }
+  }
+}

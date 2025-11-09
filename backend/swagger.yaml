@@ -1,0 +1,159 @@
+# swagger.yaml
+# Documentation OpenAPI (Swagger) pour l'API Gemini Quick Launcher
+swagger: "2.0"
+info:
+  title: Gemini Quick Launcher API (Multi-Modèle & Multi-LLM)
+  description: API d'arrière-plan pour l'extension Chrome, gérant les appels aux modèles LLM (Groq, DeepSeek, etc.) et aux modèles de génération Multimodale (Gemini/Veo/Imagen).
+  version: "1.1.0"
+host: localhost:3000
+basePath: /
+schemes:
+  - http
+consumes:
+  - application/json
+produces:
+  - application/json
+
+paths:
+  /generate:
+    post:
+      tags:
+        - Content Generation (LLM)
+      summary: Génère du contenu spécialisé basé sur la commande et le prompt de l'utilisateur.
+      description: Utilise une commande spécialisée (ex: /lyrics, /meta, /code, etc.) pour appliquer une instruction système unique au LLM.
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            required:
+              - command
+              - prompt
+            properties:
+              command:
+                type: string
+                description: Commande spécialisée (ex: /lyrics, /meta, /code).
+                # 🚨 MISE À JOUR : Liste complète des commandes LLM (selon les instructions stockées)
+                enum:
+                  - /lyrics
+                  - /meta
+                  - /article
+                  - /tiktok
+                  - /instagram
+                  - /youtube
+                  - /linkedin
+                  - /code
+                  - /shopify
+                  - /amazon
+                  - /chronique
+                  - /telegram
+                  - /facebook
+                  - /json
+                  - /media
+                  # Les commandes /image et /video ont leurs propres endpoints.
+              prompt:
+                type: string
+                description: La requête utilisateur à traiter par le LLM.
+      responses:
+        200:
+          description: Succès - Contenu généré par l'IA.
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              content:
+                type: string
+                description: Le texte généré par le modèle LLM actif.
+        400:
+          description: Prompt manquant ou requête mal formatée.
+        500:
+          description: Erreur lors de l'appel à l'API LLM.
+
+  /generate_image:
+    post:
+      tags:
+        - Multimodal Generation
+      summary: Génère une image unique à partir d'une description textuelle.
+      description: Utilise l'API Gemini/Imagen (via le modèle gemini-2.5-flash-image) pour générer une image et la retourner en Base64.
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            required:
+              - prompt
+            properties:
+              prompt:
+                type: string
+                description: La description textuelle de l'image désirée.
+      responses:
+        200:
+          description: Succès - Image générée et sauvegardée localement.
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              content:
+                type: string
+                description: Message de confirmation de la sauvegarde du fichier.
+              asset_type:
+                type: string
+                enum: [image]
+              filename:
+                type: string
+                description: Le nom du fichier image sauvegardé sur le backend.
+              base64_data:
+                type: string
+                description: La chaîne Base64 de l'image pour l'affichage immédiat sur le frontend.
+        400:
+          description: Prompt manquant.
+        500:
+          description: Erreur lors de l'appel à l'API de génération d'image (Gemini/Imagen).
+        503:
+          description: Clé API Gemini manquante.
+
+  /generate_video:
+    post:
+      tags:
+        - Multimodal Generation
+      summary: Lance la génération d'une vidéo courte et gère son téléchargement asynchrone.
+      description: Utilise l'API Gemini/Veo (modèle veo-2.0-generate-001) pour générer une vidéo et la télécharge localement après l'opération.
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            required:
+              - prompt
+            properties:
+              prompt:
+                type: string
+                description: La description textuelle de la vidéo désirée.
+      responses:
+        200:
+          description: Succès - Opération de génération terminée et fichiers sauvegardés (ou tentative échouée).
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              content:
+                type: string
+                description: Résumé de l'opération de génération et de l'état des téléchargements.
+              asset_type:
+                type: string
+                enum: [video]
+              filename:
+                type: string
+                description: Nom(s) des fichiers vidéo sauvegardés, séparés par des points-virgules, ou "N/A".
+        400:
+          description: Prompt manquant.
+        500:
+          description: Erreur critique pendant la génération ou le téléchargement de la vidéo.
+        503:
+          description: Clé API Gemini manquante.
